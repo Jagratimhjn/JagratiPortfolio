@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jagrati Mahajan — Data Analyst Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            editorial: ['Lora', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#FAF8F3',
+            cream: '#F2EDE2',
+            oat: '#E5DEC9',
+            ink: '#10181B',
+            mutedink: '#47555B',
+            jade: '#0D7A6F',
+            jadebright: '#14B8A6',
+            coral: '#D45D3A',
+            indigoink: '#2948B8',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-paper: #FAF8F3;
+      --bg-cream: #F2EDE2;
+      --ink: #10181B;
+      --jade: #0D7A6F;
+      --coral: #D45D3A;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Subtle Editorial Grain + Light Radial Glows */
+    .studio-light-bg {
+      background:
+        radial-gradient(ellipse 65% 50% at 12% 10%, rgba(20, 184, 166, 0.12), transparent 60%),
+        radial-gradient(ellipse 55% 45% at 88% 18%, rgba(212, 93, 58, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 50% 88%, rgba(41, 72, 184, 0.07), transparent 60%),
+        #FAF8F3;
+    }
+
+    /* Faded translucent portrait cutout mask */
+    .faded-cutout-mask {
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 58%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.96) 58%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0) 100%);
+      opacity: 0.88;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .faded-cutout-mask:hover {
+      opacity: 0.96;
+    }
+
+    /* Smooth Scroll Reveals */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Flowing animated D3 thread */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -32; }
+    }
+    .d3-thread {
+      stroke-dasharray: 8 8;
+      animation: flowDash 1.5s linear infinite;
+    }
+
+    /* Kinetic Marquee */
+    @keyframes marqueeSlide {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-row {
+      animation: marqueeSlide 32s linear infinite;
+    }
+    .marquee-row:hover {
+      animation-play-state: paused;
+    }
+
+    /* Magnetic Bento Card */
+    .bento-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .bento-card:hover {
+      box-shadow: 0 18px 42px rgba(16, 24, 27, 0.08);
+      border-color: rgba(13, 122, 111, 0.35);
+    }
+
+    /* Skill Pill Active */
+    .skill-pill {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .skill-pill.active-skill {
+      background-color: #0D7A6F !important;
+      color: #FFFFFF !important;
+      border-color: #0D7A6F !important;
+      box-shadow: 0 8px 20px rgba(13, 122, 111, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .connectable-card {
+      transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .connectable-card.is-highlighted {
+      border-color: #0D7A6F !important;
+      box-shadow: 0 14px 34px rgba(13, 122, 111, 0.14) !important;
+    }
+    .connectable-card.is-dimmed {
+      opacity: 0.42;
+      transform: scale(0.988);
+    }
+
+    #scrollProgressBar {
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .d3-thread, .marquee-row { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .bento-card, .skill-pill, .connectable-card { transition: none !important; transform: none !important; }
+    }
+      @keyframes blinkCaret {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .typing-caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 0.9em;
+      background-color: #D45D3A;
+      margin-left: 4px;
+      vertical-align: -0.08em;
+      animation: blinkCaret 0.75s step-end infinite;
+    }
+  </style>
+</head>
+<body class="antialiased bg-paper text-ink selection:bg-jade/15 selection:text-jade">
+
+  <!-- Top Scroll Progress -->
+  <div class="fixed top-0 inset-x-0 h-[3px] z-[60] bg-oat/70 pointer-events-none">
+    <div id="scrollProgressBar" class="h-full bg-gradient-to-r from-jade via-coral to-indigoink"></div>
+  </div>
+
+  <!-- Floating Glass Editorial Navbar -->
+  <header class="fixed top-3 inset-x-0 z-50 px-4 sm:px-6 pointer-events-none">
+    <div class="max-w-7xl mx-auto min-h-14 py-2 px-4 sm:px-5 rounded-2xl bg-white/90 backdrop-blur-xl border border-oat/90 shadow-sm flex flex-wrap items-center justify-between gap-2.5 pointer-events-auto">
+      <a href="#home" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-ink text-paper flex items-center justify-center font-bold text-xs tracking-tight group-hover:bg-jade transition-colors">JM</span>
+        <div class="leading-none">
+          <span class="block font-bold text-sm text-ink">Jagrati Mahajan</span>
+          <span class="block font-mono text-[10px] tracking-widest uppercase text-jade mt-0.5">Data Analyst</span>
+        </div>
+      </a>
+
+      <nav class="flex flex-wrap items-center gap-1 text-xs font-medium text-mutedink" aria-label="Primary Navigation">
+        <a href="#home" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">Home</a>
+        <a href="#about" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">About</a>
+        <a href="#experience" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">Experience</a>
+        <a href="#skills" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">Skills</a>
+        <a href="#projects" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">Projects</a>
+        <a href="#certifications" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">Credentials</a>
+        <a href="#linkedin" class="px-2 py-1 rounded-lg hover:text-ink hover:bg-cream transition-colors">LinkedIn</a>
+        <a href="#personal-ai" class="ml-1 px-2.5 py-1 rounded-lg bg-ink text-paper hover:bg-jade transition-colors font-semibold">Ask AI</a>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cream border border-oat font-mono text-[11px] text-ink" title="Visits recorded in this browser">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-jade"></i>
+          <span>Visits: <strong id="topVisitorCountVal" class="text-jade">1</strong></span>
+        </span>
+        <button id="guidedTourBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cream hover:bg-oat text-ink border border-oat text-xs font-mono font-medium transition-colors">
+          <span>Tour</span>
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-coral"></i>
+        </button>
+      </div>
+    </div>
+
+  </header>
+
+  <main>
+    <!-- HERO: FLOWING SILK DATA-RIBBON & TOPOGRAPHICAL CONTOUR CANVAS + FADED CUTOUT PORTRAIT -->
+    <section id="home" class="relative studio-light-bg pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
+      <!-- Amazing Fluid Silk-Ribbon & Topographical Contour Background -->
+      <canvas id="silkRibbonCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <!-- Left Editorial Pitch -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-oat shadow-sm text-xs font-mono text-mutedink">
+            <span class="w-2 h-2 rounded-full bg-jade animate-pulse"></span>
+            DATA ANALYST • INDORE, MADHYA PRADESH, INDIA
+          </div>
+
+          <h1 class="text-4xl sm:text-6xl lg:text-[66px] font-extrabold tracking-tight text-ink leading-[1.03]">
+            Jagrati Mahajan
+            <span class="block font-serif italic font-normal text-jade mt-1.5 text-3xl sm:text-5xl lg:text-[52px] leading-tight min-h-[1.25em]">
+              <span id="typedRoleText">Data Analyst</span><span class="typing-caret" aria-hidden="true"></span>
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-mutedink max-w-2xl leading-relaxed">
+            Analytical storyteller working across <strong class="text-ink font-semibold">SQL, Python, Advanced Excel, Power BI, SAP, and Claude AI</strong> — transforming complex datasets into structured, executive-ready insights.
+          </p>
+
+          <!-- Interactive Analytical Lens Switcher -->
+          <div class="rounded-2xl bg-white/90 backdrop-blur-md border border-oat p-4 shadow-sm max-w-2xl">
+            <div class="flex items-center justify-between text-[11px] font-mono text-mutedink mb-2">
+              <span class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-jade"></i> analytical_focus.sql</span>
+              <span class="text-jade font-semibold">CLICK TO INSPECT</span>
+            </div>
+            <div class="font-mono text-xs sm:text-sm text-ink leading-relaxed">
+              <span class="text-jade font-semibold">SELECT</span> insights, workflows, impact
+              <span class="text-jade font-semibold">FROM</span> <span class="text-coral font-semibold">jagrati_portfolio</span>
+              <span class="text-jade font-semibold">WHERE</span> lens = <span id="activeQueryDomain" class="text-indigoink font-semibold">'Power BI &amp; EDA'</span>;
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" data-domain="Power BI & EDA" class="query-chip px-2.5 py-1 rounded-lg text-xs font-mono bg-jade text-white transition-colors">Power BI &amp; EDA</button>
+              <button type="button" data-domain="SAP 1M+ Records & Claude AI" class="query-chip px-2.5 py-1 rounded-lg text-xs font-mono bg-cream text-mutedink border border-oat hover:bg-oat/60 transition-colors">SAP + Claude AI</button>
+              <button type="button" data-domain="SQL Query Optimization" class="query-chip px-2.5 py-1 rounded-lg text-xs font-mono bg-cream text-mutedink border border-oat hover:bg-oat/60 transition-colors">SQL Optimization</button>
+              <button type="button" data-domain="Public Health & Retail BI" class="query-chip px-2.5 py-1 rounded-lg text-xs font-mono bg-cream text-mutedink border border-oat hover:bg-oat/60 transition-colors">Case Studies</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a href="assets/JagratiMahajan_Analyst.pdf" download="JagratiMahajan_Analyst.pdf" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-ink hover:bg-jade text-paper font-semibold text-sm shadow-md transition-all hover:-translate-y-0.5">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Download Resume
+            </a>
+            <a href="#projects" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-cream text-ink border border-oat font-medium text-sm shadow-sm transition-all">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 text-coral"></i>
+              Open Project Workbench
+            </a>
+            <a href="#personal-ai" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-cream text-ink border border-oat font-medium text-sm shadow-sm transition-all">
+              <i data-lucide="message-square-text" class="w-4 h-4 text-jade"></i>
+              Ask Personal AI
+            </a>
+          </div>
+        </div>
+
+        <!-- Right: Faded Translucent Background-Free Portrait Cutout Stage -->
+        <div class="lg:col-span-5 flex flex-col items-center">
+          <div id="kineticLensWrap" class="relative w-72 h-80 sm:w-88 sm:h-96 flex items-center justify-center select-none">
+            <!-- Soft Editorial Halo (no hard box, no rectangular border) -->
+            <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-jadebright/20 via-paper/0 to-coral/20 blur-2xl pointer-events-none"></div>
+
+            <!-- Subtle Vector Analytical Arcs -->
+            <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-65" viewBox="0 0 360 380" fill="none">
+              <path d="M40 190 A140 140 0 0 1 320 190" stroke="#0D7A6F" stroke-width="1.2" stroke-dasharray="6 6" />
+              <path d="M68 235 A120 120 0 0 0 292 235" stroke="#D45D3A" stroke-width="1" stroke-dasharray="3 7" />
+              <circle cx="40" cy="190" r="3.5" fill="#0D7A6F" />
+              <circle cx="320" cy="190" r="3.5" fill="#D45D3A" />
+            </svg>
+
+            <!-- Faded Portrait Cutout Stage (Add your transparent cutout as image.png in the same folder) -->
+            <div id="lensInner" class="relative w-64 h-72 sm:w-72 sm:h-80 flex items-center justify-center">
+              <img id="manualPortraitImg" src="assets/unnamed.png" alt="Jagrati Mahajan" class="hidden faded-cutout-mask relative z-10 w-full h-full object-contain pointer-events-none" />
+              <div id="portraitFallback" class="faded-cutout-mask relative z-10 w-full h-full flex flex-col items-center justify-center text-center px-6">
+                <div class="w-36 h-36 rounded-full bg-gradient-to-b from-jade/15 to-transparent flex items-center justify-center border border-jade/20">
+                  <span class="font-serif italic text-5xl text-ink/85">JM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kinetic Marquee -->
+      <div class="relative z-10 mt-14 border-y border-oat bg-white/75 backdrop-blur-sm py-3 overflow-hidden">
+        <div class="flex whitespace-nowrap marquee-row font-mono text-xs uppercase tracking-widest text-mutedink">
+          <span class="mx-6">SQL (Advanced) • HackerRank</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">Power BI • Best Project Award (Honeywell)</span>
+          <span class="mx-6 text-coral">◆</span>
+          <span class="mx-6">Claude AI • 90% Workflow Reduction</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">1M+ SAP Business Records</span>
+          <span class="mx-6 text-coral">◆</span>
+          <span class="mx-6">COVID-19 15.8 Cr Booster Gap</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">Plum Goodness INR 25.47M Sales</span>
+          <span class="mx-6 text-coral">◆</span>
+          <span class="mx-6">SQL (Advanced) • HackerRank</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">Power BI • Best Project Award (Honeywell)</span>
+          <span class="mx-6 text-coral">◆</span>
+          <span class="mx-6">Claude AI • 90% Workflow Reduction</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">1M+ SAP Business Records</span>
+          <span class="mx-6 text-coral">◆</span>
+          <span class="mx-6">COVID-19 15.8 Cr Booster Gap</span>
+          <span class="mx-6 text-jade">◆</span>
+          <span class="mx-6">Plum Goodness INR 25.47M Sales</span>
+          <span class="mx-6 text-coral">◆</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 ABOUT SECTION (NO 4 Stat Cards) -->
+    <section id="about" class="py-16 sm:py-20 bg-cream/65 border-y border-oat/70">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">01 / Analytical Profile</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">About Jagrati</h2>
+          </div>
+          <a href="assets/JagratiMahajan_Analyst.pdf" download="JagratiMahajan_Analyst.pdf" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink hover:bg-jade text-paper text-sm font-semibold shadow-sm transition-colors self-start md:self-auto">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            Download Resume (PDF)
+          </a>
+        </div>
+
+        <div class="bento-card rounded-3xl bg-white border border-oat p-7 sm:p-10 shadow-sm">
+          <p class="font-editorial text-lg sm:text-xl text-ink leading-relaxed font-normal tracking-[0.005em]">
+            Results-driven Data Analyst proficient in SQL, Python, Advanced Excel, and Power BI. Skilled in data manipulation, exploratory data analysis (EDA), statistical analysis, and data visualization to uncover trends and business insights. Adept at transforming complex datasets into actionable insights through analytical problem-solving and data-driven decision-making.
+          </p>
+
+          <div class="mt-8 pt-6 border-t border-oat flex flex-wrap gap-3 text-sm">
+            <a href="mailto:mhjnjagrati@gmail.com" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream hover:bg-jade/10 text-ink border border-oat transition-colors">
+              <i data-lucide="mail" class="w-4 h-4 text-jade"></i>
+              mhjnjagrati@gmail.com
+            </a>
+            <a href="https://www.linkedin.com/in/jagratimhjn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream hover:bg-indigoink/10 text-ink border border-oat transition-colors">
+              <i data-lucide="linkedin" class="w-4 h-4 text-indigoink"></i>
+              linkedin.com/in/jagratimhjn
+            </a>
+            <a href="tel:+919770976492" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream hover:bg-coral/10 text-ink border border-oat transition-colors">
+              <i data-lucide="phone" class="w-4 h-4 text-coral"></i>
+              +91 9770976492
+            </a>
+            <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cream text-mutedink border border-oat">
+              <i data-lucide="map-pin" class="w-4 h-4 text-jade"></i>
+              Indore, Madhya Pradesh, India
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 EXPERIENCE TIMELINE -->
+    <section id="experience" class="py-16 sm:py-20 studio-light-bg">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="mb-10">
+          <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">02 / Experience Timeline</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">Roles &amp; operational impact</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <article data-skills="Power BI,Advanced Excel,SAP,Salesforce,Claude AI,Data Analysis,Data Cleaning,Dashboard Reporting,Data Interpretation" class="connectable-card bento-card rounded-3xl bg-white border border-oat p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col items-start gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-jade/10 text-jade font-mono text-xs font-semibold">Jan 2026 – Present</span>
+                <span class="font-mono text-xs text-mutedink">Power BI • Excel • SAP • Salesforce • Claude AI</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-ink">Business Development Coordinator</h3>
+              <p class="text-jade font-semibold text-sm mt-0.5">Bakersville India Pvt. Ltd.</p>
+              <ul class="mt-4 space-y-2.5 text-sm text-mutedink">
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-jade shrink-0 mt-0.5"></i>
+                  <span>Managed <strong class="text-ink">1M+ business records</strong> in <strong class="text-ink">SAP</strong> and <strong class="text-ink">Salesforce</strong> covering customer data management, sales transactions, order processing, and data integrity.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-jade shrink-0 mt-0.5"></i>
+                  <span>Built reporting and analytical views using <strong class="text-ink">Power BI</strong> and <strong class="text-ink">Excel</strong>, and leveraged <strong class="text-ink">Claude AI</strong> to automate workflows, reducing task completion time by <strong class="text-ink">90%</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+
+          <article data-skills="Python,SQL,MySQL,Power BI,Advanced Excel,Claude AI,Data Analysis,Data Cleaning,Business Intelligence,EDA,Dashboard Reporting,Statistical Analysis,Data Visualization,Data Interpretation" class="connectable-card bento-card rounded-3xl bg-white border border-oat p-7 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex flex-col items-start gap-2 mb-3">
+                <span class="px-3 py-1 rounded-full bg-coral/10 text-coral font-mono text-xs font-semibold">Apr 2025 – May 2025</span>
+                <span class="font-mono text-xs text-mutedink">Python • Power BI • Excel • SQL</span>
+              </div>
+              <h3 class="text-xl font-extrabold text-ink">Data Analyst Intern</h3>
+              <p class="text-coral font-semibold text-sm mt-0.5">Elevate Labs</p>
+              <ul class="mt-4 space-y-2.5 text-sm text-mutedink">
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-coral shrink-0 mt-0.5"></i>
+                  <span>Executed data cleaning, preprocessing, and <strong class="text-ink">Exploratory Data Analysis (EDA)</strong> using Python and Excel.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-coral shrink-0 mt-0.5"></i>
+                  <span>Built interactive <strong class="text-ink">Power BI</strong> dashboards to track KPIs, customer engagement, and sales trends.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-coral shrink-0 mt-0.5"></i>
+                  <span>Optimized <strong class="text-ink">SQL</strong> queries reducing manual reporting efforts by <strong class="text-ink">25%</strong>; utilized AI tools to accelerate analytical workflows by <strong class="text-ink">70%</strong>.</span>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 UNIQUE INTERACTIVE SKILLS + CLAUDE AI + D3 THREAD MAP -->
+    <section id="skills" class="py-16 sm:py-24 bg-cream/65 border-y border-oat/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">03 / Interactive Skill Constellation</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">Skills &amp; where they proved impact</h2>
+            <p class="text-mutedink mt-2 max-w-2xl text-sm sm:text-base">
+              Click any skill — including <strong class="text-ink">Claude AI</strong>, <strong class="text-ink">Power BI</strong>, or <strong class="text-ink">SQL</strong> — to trace its animated D3 connection across roles, projects, and certifications.
+            </p>
+          </div>
+          <button id="clearSkillFilterBtn" type="button" class="hidden items-center gap-1.5 px-4 py-2 rounded-xl bg-coral text-white text-xs font-semibold shadow-sm hover:bg-coral/90 transition-colors self-start">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            Clear Trace
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: 4 Clean Skill Category Cards (NO invented percentages) -->
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="bento-card rounded-2xl bg-white border border-oat p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-ink mb-3 flex items-center gap-2">
+                <i data-lucide="database" class="w-4 h-4 text-jade"></i>
+                Languages &amp; Databases
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-skill="Python" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">Python</button>
+                <button type="button" data-skill="SQL" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">SQL</button>
+                <button type="button" data-skill="MySQL" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">MySQL</button>
+              </div>
+            </div>
+
+            <div class="bento-card rounded-2xl bg-white border border-oat p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-ink mb-3 flex items-center gap-2">
+                <i data-lucide="bar-chart-2" class="w-4 h-4 text-coral"></i>
+                Data Visualization Tools
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-skill="Power BI" class="skill-pill active-skill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">Power BI</button>
+                <button type="button" data-skill="Advanced Excel" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">Advanced Excel</button>
+              </div>
+            </div>
+
+            <div class="bento-card rounded-2xl bg-white border border-oat p-5 shadow-sm">
+              <h3 class="font-bold text-sm text-ink mb-3 flex items-center gap-2">
+                <i data-lucide="cpu" class="w-4 h-4 text-indigoink"></i>
+                Enterprise &amp; AI Tools
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-skill="SAP" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">SAP</button>
+                <button type="button" data-skill="Salesforce" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">Salesforce</button>
+                <button type="button" data-skill="Claude AI" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-semibold">Claude AI</button>
+              </div>
+            </div>
+
+            <div class="bento-card rounded-2xl bg-white border border-oat p-5 shadow-sm sm:col-span-2">
+              <h3 class="font-bold text-sm text-ink mb-3 flex items-center gap-2">
+                <i data-lucide="compass" class="w-4 h-4 text-jade"></i>
+                Core Analytical Skills
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" data-skill="Data Analysis" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Data Analysis</button>
+                <button type="button" data-skill="Data Cleaning" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Data Cleaning</button>
+                <button type="button" data-skill="Business Intelligence" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Business Intelligence</button>
+                <button type="button" data-skill="EDA" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Exploratory Data Analysis (EDA)</button>
+                <button type="button" data-skill="Dashboard Reporting" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Dashboard Reporting</button>
+                <button type="button" data-skill="Statistical Analysis" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Statistical Analysis</button>
+                <button type="button" data-skill="Data Visualization" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Data Visualization</button>
+                <button type="button" data-skill="Data Interpretation" class="skill-pill px-3 py-1.5 rounded-xl bg-cream text-ink border border-oat text-xs font-medium">Data Interpretation</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live D3 Thread Graph -->
+          <div class="lg:col-span-6 rounded-3xl bg-white border border-oat p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <span id="skillTraceTitle" class="font-mono text-xs font-semibold text-jade">ACTIVE THREAD: POWER BI</span>
+              <span class="font-mono text-[11px] text-mutedink">D3.js Live Thread Map</span>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <svg id="d3SkillThreadSvg" class="w-full min-w-[540px] h-64"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated SVG Data Pipeline Graphic -->
+    <div class="bg-paper border-b border-oat/70 py-8 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="rounded-2xl bg-white border border-oat p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between text-[11px] font-mono text-mutedink mb-2">
+            <span class="text-jade font-semibold">ANALYTICAL PIPELINE ARCHITECTURE</span>
+            <span>HTML5 • CSS3 • SVG • WebGL • D3 • Chart.js</span>
+          </div>
+          <svg viewBox="0 0 920 88" class="w-full h-20 sm:h-24" fill="none">
+            <path d="M90 44 H830" stroke="#E5DEC9" stroke-width="2.5" />
+            <path d="M90 44 H830" stroke="#0D7A6F" stroke-width="2.5" class="d3-thread" />
+            <!-- Stage 1 -->
+            <rect x="20" y="18" width="160" height="52" rx="14" fill="#FAF8F3" stroke="#0D7A6F" stroke-width="1.5" />
+            <text x="100" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#10181B">1. Raw Sources</text>
+            <text x="100" y="57" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#47555B">SAP 1M+ • SQL • Excel</text>
+            <!-- Stage 2 -->
+            <rect x="260" y="18" width="160" height="52" rx="14" fill="#FAF8F3" stroke="#D45D3A" stroke-width="1.5" />
+            <text x="340" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#10181B">2. Clean &amp; EDA</text>
+            <text x="340" y="57" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#47555B">Python • MySQL • Stats</text>
+            <!-- Stage 3 -->
+            <rect x="500" y="18" width="160" height="52" rx="14" fill="#FAF8F3" stroke="#2948B8" stroke-width="1.5" />
+            <text x="580" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#10181B">3. AI &amp; Modeling</text>
+            <text x="580" y="57" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#47555B">Claude AI • BI Logic</text>
+            <!-- Stage 4 -->
+            <rect x="740" y="18" width="160" height="52" rx="14" fill="#10181B" />
+            <text x="820" y="41" text-anchor="middle" font-size="11" font-weight="700" fill="#FAF8F3">4. Power BI</text>
+            <text x="820" y="57" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="#14B8A6">Executive Insights</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 UNIQUE INTERACTIVE PROJECT WORKBENCH (Clear, Zero Confusion, Recruiter-Ready) -->
+    <section id="projects" class="py-16 sm:py-24 studio-light-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">04 / Interactive Case-Study Workbench</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">Projects in action</h2>
+            <p class="text-mutedink mt-2 text-sm sm:text-base max-w-2xl">
+              Switch between projects and slice views to inspect verified findings alongside clearly labeled illustrative previews.
+            </p>
+          </div>
+
+          <!-- Project Switcher Tabs -->
+          <div class="inline-flex p-1.5 rounded-2xl bg-cream border border-oat self-start">
+            <button type="button" data-wb-project="covid" class="wb-project-tab px-4 py-2 rounded-xl bg-ink text-paper text-xs sm:text-sm font-semibold transition-colors">COVID-19 Vaccination</button>
+            <button type="button" data-wb-project="plum" class="wb-project-tab px-4 py-2 rounded-xl text-mutedink hover:text-ink text-xs sm:text-sm font-medium transition-colors">Plum Goodness Sales</button>
+          </div>
+        </div>
+
+        <!-- Unified Split Workbench -->
+        <div class="rounded-3xl bg-white border border-oat shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          <!-- Left: Case Study Narrative & Verified Metrics -->
+          <div class="lg:col-span-5 p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-oat flex flex-col justify-between bg-cream/35">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span id="wbCategory" class="px-3 py-1 rounded-full bg-jade/10 text-jade font-mono text-xs font-semibold">Public Health Analytics</span>
+                <span id="wbTools" class="font-mono text-xs text-mutedink">Excel • SQL • Power BI</span>
+              </div>
+              <h3 id="wbTitle" class="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">COVID-19 Vaccination Insights</h3>
+
+              <div id="wbBullets" class="mt-5 space-y-3 text-sm sm:text-base text-mutedink"></div>
+            </div>
+
+            <div id="wbKpiStrip" class="mt-8 pt-6 border-t border-oat grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Right: Interactive Illustrative Chart Stage with View Slicers -->
+          <div class="lg:col-span-7 p-7 sm:p-9 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono text-[11px] font-semibold">
+                  <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                  Verified Power BI Dashboard Figures (From Project Report)
+                </span>
+                <div id="wbSlicers" class="flex flex-wrap gap-1.5"></div>
+              </div>
+
+              <div class="relative h-72 sm:h-80 mt-2">
+                <canvas id="workbenchChart"></canvas>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-oat flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-mutedink">
+              <span id="wbInsightNote">Slicers update the illustrative view above. Headline figures are strictly from Jagrati's verified resume.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 CERTIFICATIONS & EDUCATION -->
+    <section id="certifications" class="py-16 sm:py-20 bg-cream/65 border-y border-oat/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">05 / Credentials &amp; Education</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">Awards, Certifications &amp; Degrees</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-cert-filter="all" class="cert-filter-btn px-3.5 py-1.5 rounded-lg bg-ink text-paper text-xs font-semibold">All (4)</button>
+            <button type="button" data-cert-filter="bi" class="cert-filter-btn px-3.5 py-1.5 rounded-lg bg-white text-ink border border-oat text-xs font-medium hover:bg-cream">Power BI &amp; Viz</button>
+            <button type="button" data-cert-filter="sql" class="cert-filter-btn px-3.5 py-1.5 rounded-lg bg-white text-ink border border-oat text-xs font-medium hover:bg-cream">SQL</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+          <!-- 1st: Honeywell Best Project Award -->
+          <article data-cert-cat="bi" data-skills="Power BI,Dashboard Reporting,Data Visualization,Business Intelligence" class="connectable-card cert-card bento-card rounded-2xl bg-gradient-to-br from-amber-50 via-white to-orange-50/60 border-2 border-coral/45 p-6 shadow-md flex flex-col justify-between relative">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-coral text-white font-mono text-[10px] font-bold uppercase tracking-wider mb-3">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                Best Project Award
+              </div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-md bg-coral/15 text-coral font-mono text-xs font-semibold">Honeywell</span>
+                <span class="font-mono text-xs text-mutedink">October 2025</span>
+              </div>
+              <h3 class="font-bold text-base text-ink">Data Analytics with Power BI</h3>
+              <p class="mt-2 text-xs sm:text-sm text-mutedink">Developed an interactive Power BI performance dashboard to visualize key metrics and earned the Best Project Award.</p>
+            </div>
+          </article>
+
+          <!-- 2nd: HackerRank -->
+          <article data-cert-cat="sql" data-skills="SQL,MySQL,Data Analysis" class="connectable-card cert-card bento-card rounded-2xl bg-white border border-oat p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-jade/10 text-jade font-mono text-xs font-semibold">HackerRank</span>
+                <span class="font-mono text-xs text-mutedink">June 2026</span>
+              </div>
+              <h3 class="font-bold text-base text-ink">SQL (Advanced) Certification</h3>
+              <p class="mt-2 text-xs sm:text-sm text-mutedink">Demonstrated advanced SQL proficiency through problem-solving and database querying skills.</p>
+            </div>
+          </article>
+
+          <!-- 3rd: Tata -->
+          <article data-cert-cat="bi" data-skills="Data Visualization,Dashboard Reporting,Business Intelligence" class="connectable-card cert-card bento-card rounded-2xl bg-white border border-oat p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-indigoink/10 text-indigoink font-mono text-xs font-semibold">Tata</span>
+                <span class="font-mono text-xs text-mutedink">November 2025</span>
+              </div>
+              <h3 class="font-bold text-base text-ink">Data Visualization Certification</h3>
+              <p class="mt-2 text-xs sm:text-sm text-mutedink">Developed knowledge of data visualization, dashboard design, and effective graphical representation.</p>
+            </div>
+          </article>
+
+          <!-- 4th: Accenture -->
+          <article data-cert-cat="bi" data-skills="Advanced Excel,Power BI,Data Analysis,Data Visualization,Business Intelligence" class="connectable-card cert-card bento-card rounded-2xl bg-white border border-oat p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-md bg-purple-100 text-purple-800 font-mono text-xs font-semibold">Accenture</span>
+                <span class="font-mono text-xs text-mutedink">November 2025</span>
+              </div>
+              <h3 class="font-bold text-base text-ink">Data Analytics &amp; Visualization Certification</h3>
+              <p class="mt-2 text-xs sm:text-sm text-mutedink">Applied Excel and Power BI techniques to analyze datasets, identify trends, and generate business insights.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Education -->
+        <div id="education" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bento-card rounded-2xl bg-white border border-oat p-7 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-1 rounded-full bg-jade/10 text-jade font-mono text-xs font-semibold">2026 – 2028</span>
+              <i data-lucide="graduation-cap" class="w-5 h-5 text-jade"></i>
+            </div>
+            <h3 class="text-xl font-bold text-ink">MCA – Data Science and Analytics</h3>
+            <p class="text-mutedink text-sm mt-1">Manipal University, Jaipur</p>
+          </div>
+
+          <div class="bento-card rounded-2xl bg-white border border-oat p-7 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-1 rounded-full bg-cream text-ink font-mono text-xs font-semibold border border-oat">2022 – 2025</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-mono text-xs font-semibold border border-emerald-200">CGPA: 8.0 / 10</span>
+            </div>
+            <h3 class="text-xl font-bold text-ink">B.Sc. – Computer Science</h3>
+            <p class="text-mutedink text-sm mt-1">Acropolis Institute of Management Studies and Research, Indore</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 LINKEDIN LIVE TOP-IMPRESSION POSTS & AUTO-CERTIFICATE SYNC -->
+    <section id="linkedin" class="py-16 sm:py-20 studio-light-bg">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">06 / Official LinkedIn API Integration</span>
+            <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">LinkedIn Live Sync</h2>
+          </div>
+
+        </div>
+
+          <div id="sociableKitCard" class="w-full rounded-3xl bg-white border border-oat p-6 sm:p-7 shadow-sm overflow-hidden">
+            <div class="sk-ww-linkedin-profile-post" data-embed-id="25735203"></div><script src="https://widgets.sociablekit.com/linkedin-profile-posts/widget.js" defer></script>
+          </div>
+        </div>
+
+
+      </div>
+    </section>
+
+    <!-- 07 PERSONAL AI SECTION (Right Before Footer) -->
+    <section id="personal-ai" class="py-16 sm:py-20 bg-cream/65 border-t border-oat/70">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
+        <div class="text-center mb-8">
+          <span class="font-mono text-xs uppercase tracking-widest text-jade font-semibold">07 / Resume-Grounded Assistant</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-ink mt-1">Ask Jagrati's Personal AI</h2>
+          <p class="text-mutedink text-sm sm:text-base mt-2">
+            Answers questions using only verified details from Jagrati's resume.
+          </p>
+        </div>
+
+        <div class="rounded-3xl bg-white border border-oat shadow-md overflow-hidden">
+          <div class="px-5 py-3.5 bg-cream border-b border-oat flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-ai-prompt="What are Jagrati's core technical skills including Claude AI?" class="ai-prompt-chip px-3 py-1.5 rounded-lg bg-white hover:bg-jade/10 text-ink border border-oat text-xs font-medium transition-colors">Skills &amp; Claude AI</button>
+              <button type="button" data-ai-prompt="Tell me about her Power BI projects." class="ai-prompt-chip px-3 py-1.5 rounded-lg bg-white hover:bg-jade/10 text-ink border border-oat text-xs font-medium transition-colors">Power BI Projects</button>
+              <button type="button" data-ai-prompt="What did she achieve at Bakersville and Elevate Labs?" class="ai-prompt-chip px-3 py-1.5 rounded-lg bg-white hover:bg-jade/10 text-ink border border-oat text-xs font-medium transition-colors">Work Experience</button>
+              <button type="button" data-ai-prompt="What are her certifications and education?" class="ai-prompt-chip px-3 py-1.5 rounded-lg bg-white hover:bg-jade/10 text-ink border border-oat text-xs font-medium transition-colors">Credentials &amp; Education</button>
+            </div>
+            <button id="clearAiChatBtn" type="button" class="text-xs font-mono text-mutedink hover:text-ink transition-colors">Reset</button>
+          </div>
+
+          <div id="aiChatMessages" class="p-5 sm:p-6 space-y-4 max-h-96 overflow-y-auto bg-paper/70">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg bg-jade text-white flex items-center justify-center shrink-0 font-mono text-xs font-bold">AI</span>
+              <div class="rounded-2xl rounded-tl-none bg-white border border-oat px-4 py-3 text-sm text-ink leading-relaxed max-w-2xl shadow-sm">
+                Hi! Ask me anything about Jagrati Mahajan's Data Analyst skills (including SQL, Python, Power BI, SAP, and Claude AI), her Bakersville &amp; Elevate Labs roles, her projects, certifications, or education.
+              </div>
+            </div>
+          </div>
+
+          <form id="aiChatForm" class="p-4 bg-white border-t border-oat flex items-center gap-3">
+            <input id="aiChatInput" type="text" placeholder="Ask about SQL, Power BI, Claude AI, projects, or contact..." class="flex-1 rounded-xl bg-cream border border-oat px-4 py-2.5 text-sm text-ink placeholder-mutedink/60 focus:outline-none focus:border-jade" />
+            <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ink hover:bg-jade text-paper font-semibold text-sm transition-colors shrink-0">
+              <span>Ask</span>
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER WITH VISITOR COUNTER AT LAST -->
+    <footer id="footer" class="border-t border-oat bg-paper py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-mutedink">
+        <div class="text-center sm:text-left">
+          <p class="font-bold text-ink">Jagrati Mahajan <span class="text-jade font-normal">— Data Analyst</span></p>
+          <p class="text-xs text-mutedink mt-1">Crafted around verified analytics, interactive visuals, and honest storytelling.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href="https://www.linkedin.com/in/jagratimhjn" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-ink hover:text-indigoink transition-colors font-medium">
+            <i data-lucide="linkedin" class="w-4 h-4"></i>
+            LinkedIn
+          </a>
+          <a href="mailto:mhjnjagrati@gmail.com" class="inline-flex items-center gap-1.5 text-ink hover:text-jade transition-colors font-medium">
+            <i data-lucide="mail" class="w-4 h-4"></i>
+            Email
+          </a>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cream border border-oat font-mono text-xs text-ink" title="Visits recorded in this browser">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-jade"></i>
+            Visits: <strong id="visitorCountVal" class="text-jade">1</strong>
+          </span>
+          <span class="text-xs font-mono text-mutedink">© <span id="copyrightYear"></span></span>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Kinetic Typewriter Role Cycle: Data Analyst -> Business Analyst -> Power BI Developer
+      const typedRoleEl = document.getElementById('typedRoleText');
+      if (typedRoleEl) {
+        const roles = ['Data Analyst', 'Business Analyst', 'Power BI Developer'];
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) {
+          typedRoleEl.textContent = roles.join(' · ');
+        } else {
+          let roleIdx = 0;
+          let charIdx = roles[0].length;
+          let isDeleting = true;
+
+          const tickTypewriter = () => {
+            const currentRole = roles[roleIdx];
+            if (isDeleting) {
+              charIdx--;
+              typedRoleEl.textContent = currentRole.slice(0, Math.max(0, charIdx));
+              if (charIdx <= 0) {
+                isDeleting = false;
+                roleIdx = (roleIdx + 1) % roles.length;
+                setTimeout(tickTypewriter, 320);
+                return;
+              }
+              setTimeout(tickTypewriter, 45);
+            } else {
+              charIdx++;
+              typedRoleEl.textContent = currentRole.slice(0, charIdx);
+              if (charIdx >= currentRole.length) {
+                isDeleting = true;
+                setTimeout(tickTypewriter, 1600);
+                return;
+              }
+              setTimeout(tickTypewriter, 80);
+            }
+          };
+
+          setTimeout(tickTypewriter, 1600);
+        }
+      }
+
+      // Dynamic Copyright Year
+      const yearEl = document.getElementById('copyrightYear');
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      // Honest Browser-Local Visitor Counter (synced Top + Footer)
+      const visitorEl = document.getElementById('visitorCountVal');
+      const topVisitorEl = document.getElementById('topVisitorCountVal');
+      try {
+        const key = 'jagrati_portfolio_visits';
+        const prev = parseInt(localStorage.getItem(key) || '0', 10);
+        const next = Number.isFinite(prev) ? prev + 1 : 1;
+        localStorage.setItem(key, String(next));
+        if (visitorEl) visitorEl.textContent = String(next);
+        if (topVisitorEl) topVisitorEl.textContent = String(next);
+      } catch (e) {
+        if (visitorEl) visitorEl.textContent = '1';
+        if (topVisitorEl) topVisitorEl.textContent = '1';
+      }
+
+      // Lucide Icons
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      // Scroll Progress Bar
+      const scrollBar = document.getElementById('scrollProgressBar');
+      window.addEventListener('scroll', () => {
+        if (!scrollBar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        scrollBar.style.transform = `scaleX(${pct})`;
+      }, { passive: true });
+
+      // Guided Tour Button
+      const guidedTourBtn = document.getElementById('guidedTourBtn');
+      const tourSections = ['#about', '#experience', '#skills', '#projects', '#certifications', '#linkedin', '#personal-ai', '#footer'];
+      let tourIndex = 0;
+      if (guidedTourBtn) {
+        guidedTourBtn.addEventListener('click', () => {
+          const target = document.querySelector(tourSections[tourIndex]);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          tourIndex = (tourIndex + 1) % tourSections.length;
+        });
+      }
+
+
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Scroll Reveal
+      const revealEls = document.querySelectorAll('.reveal');
+      if (prefersReducedMotion) {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      } else if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // Magnetic 3D Bento Card Tilt
+      if (!prefersReducedMotion) {
+        document.querySelectorAll('.bento-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = `perspective(900px) rotateY(${(x * 3.5).toFixed(2)}deg) rotateX(${(-y * 3.5).toFixed(2)}deg) translateY(-2px)`;
+          });
+          card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+        });
+      }
+
+      // AMAZING BACKGROUND: Fluid Multi-Layered Silk Data-Ribbons & Topographical Contours
+      const silkCanvas = document.getElementById('silkRibbonCanvas');
+      if (silkCanvas && !prefersReducedMotion) {
+        const ctx = silkCanvas.getContext('2d');
+        let w = 0, h = 0;
+        let mouseX = 0.5, mouseY = 0.5;
+
+        const resizeSilk = () => {
+          const rect = silkCanvas.parentElement.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = rect.width;
+          h = rect.height;
+          silkCanvas.width = w * dpr;
+          silkCanvas.height = h * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        resizeSilk();
+        window.addEventListener('resize', resizeSilk);
+
+        const homeSec = document.getElementById('home');
+        if (homeSec) {
+          homeSec.addEventListener('mousemove', (e) => {
+            const rect = homeSec.getBoundingClientRect();
+            mouseX = (e.clientX - rect.left) / rect.width;
+            mouseY = (e.clientY - rect.top) / rect.height;
+          });
+        }
+
+        let phase = 0;
+        const ribbons = [
+          { amp: 48, freq: 0.0045, speed: 0.015, yRatio: 0.34, color: 'rgba(13, 122, 111, 0.14)', width: 1.8 },
+          { amp: 62, freq: 0.0038, speed: 0.011, yRatio: 0.44, color: 'rgba(212, 93, 58, 0.12)', width: 1.5 },
+          { amp: 38, freq: 0.0055, speed: 0.018, yRatio: 0.56, color: 'rgba(41, 72, 184, 0.10)', width: 1.4 },
+          { amp: 54, freq: 0.0032, speed: 0.009, yRatio: 0.68, color: 'rgba(20, 184, 166, 0.13)', width: 1.6 },
+          { amp: 44, freq: 0.0048, speed: 0.013, yRatio: 0.78, color: 'rgba(212, 93, 58, 0.09)', width: 1.2 }
+        ];
+
+        const drawRibbons = () => {
+          ctx.clearRect(0, 0, w, h);
+          phase += 1;
+
+          ribbons.forEach((rb, rIdx) => {
+            // Draw 3 parallel harmonic contour strands per ribbon
+            for (let strand = 0; strand < 3; strand++) {
+              ctx.beginPath();
+              const yBase = h * rb.yRatio + strand * 14;
+              for (let x = 0; x <= w; x += 18) {
+                const cursorPull = Math.exp(-Math.pow((x / w - mouseX) * 3.2, 2)) * (mouseY - 0.5) * 45;
+                const y = yBase
+                  + Math.sin(x * rb.freq + phase * rb.speed + strand * 0.6 + rIdx) * rb.amp
+                  + Math.cos(x * rb.freq * 0.5 - phase * rb.speed * 0.7) * (rb.amp * 0.4)
+                  + cursorPull;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+              }
+              ctx.strokeStyle = rb.color;
+              ctx.lineWidth = rb.width - strand * 0.3;
+              ctx.stroke();
+            }
+          });
+
+          requestAnimationFrame(drawRibbons);
+        };
+        requestAnimationFrame(drawRibbons);
+      }
+
+      // Interactive SQL Query Chips
+      const queryChips = document.querySelectorAll('.query-chip');
+      const activeQueryDomain = document.getElementById('activeQueryDomain');
+      queryChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          queryChips.forEach((c) => {
+            c.classList.remove('bg-jade', 'text-white');
+            c.classList.add('bg-cream', 'text-mutedink', 'border', 'border-oat');
+          });
+          chip.classList.add('bg-jade', 'text-white');
+          chip.classList.remove('bg-cream', 'text-mutedink', 'border', 'border-oat');
+          if (activeQueryDomain) activeQueryDomain.textContent = "'" + chip.getAttribute('data-domain') + "'";
+        });
+      });
+
+      // Graceful fallback if manual image.png is not yet placed next to this HTML file
+      const manualPortraitImg = document.getElementById('manualPortraitImg');
+      const portraitFallback = document.getElementById('portraitFallback');
+      if (manualPortraitImg && portraitFallback) {
+        const showPortraitIfReady = () => {
+          if (manualPortraitImg.complete && manualPortraitImg.naturalWidth > 1) {
+            portraitFallback.classList.add('hidden');
+            manualPortraitImg.classList.remove('hidden');
+          }
+        };
+        manualPortraitImg.addEventListener('load', showPortraitIfReady);
+        manualPortraitImg.addEventListener('error', () => {
+          manualPortraitImg.classList.add('hidden');
+          portraitFallback.classList.remove('hidden');
+        });
+        // Only try default fallback path if src is still the 1x1 placeholder GIF
+        if (manualPortraitImg.getAttribute('src').startsWith('data:image/gif')) {
+          manualPortraitImg.src = ['assets', 'unnamed.png'].join('/');
+        } else {
+          showPortraitIfReady();
+        }
+      }
+
+      // UNIQUE INTERACTIVE PROJECT WORKBENCH (All Figures in Crore / Cr Only)
+      const workbenchData = {
+        covid: {
+          category: 'Public Health Analytics • Power BI',
+          title: 'COVID-19 Vaccination Insights',
+          tools: 'Excel • SQL • Power BI',
+          bullets: [
+            'Tracked 220.15 Cr total vaccination doses (194.29 Cr doses given) across Indian states and UTs.',
+            'Compared Dose 1 (92.01 Cr), Dose 2 (86.42 Cr), and Dose 3 / Booster (15.86 Cr) alongside COVID overview totals (4.45 Cr recovered, 0.05 Cr deaths).',
+            'Built Light & Dark theme Power BI pages (Home, COVID Overview, Vaccination Analysis, State Analysis) with interactive state and dose slicers.'
+          ],
+          kpis: [
+            { label: 'Total Doses', value: '220.15 Cr' },
+            { label: 'Booster (Dose 3)', value: '15.86 Cr' },
+            { label: 'Total Recovered', value: '4.45 Cr' }
+          ],
+          slicers: [
+            {
+              id: 'doses',
+              label: 'Dose 1 / 2 / 3 Split (Cr)',
+              chartType: 'doughnut',
+              datasets: [{
+                data: [92.01, 86.42, 15.86],
+                backgroundColor: ['#0D7A6F', '#2948B8', '#D45D3A'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
+              }],
+              labels: ['Dose 1 Given (92.01 Cr)', 'Dose 2 Given (86.42 Cr)', 'Dose 3 / Booster (15.86 Cr)'],
+              note: 'From Vaccination Analysis page: 92.01 Cr Dose 1 • 86.42 Cr Dose 2 • 15.86 Cr Dose 3.'
+            },
+            {
+              id: 'states_doses',
+              label: 'Top 10 States (Cr)',
+              chartType: 'bar',
+              indexAxis: 'y',
+              labels: ['Uttar Pradesh', 'Maharashtra', 'Bihar', 'West Bengal', 'Madhya Pradesh', 'Gujarat', 'Tamil Nadu', 'Karnataka', 'Rajasthan', 'Andhra Pradesh'],
+              datasets: [{
+                label: 'Selected Dose Total (Cr)',
+                data: [39.20, 17.80, 15.73, 15.61, 13.39, 12.81, 12.75, 12.22, 11.57, 11.10],
+                backgroundColor: '#0D7A6F',
+                borderRadius: 6
+              }],
+              note: 'From Vaccination Analysis page: Uttar Pradesh leads at 39.20 Cr doses, followed by Maharashtra (17.80 Cr) and Bihar (15.73 Cr).'
+            },
+            {
+              id: 'state_cases',
+              label: 'Top 5 States (Cases vs Recovered Cr)',
+              chartType: 'bar',
+              labels: ['Maharashtra', 'Kerala', 'Karnataka', 'Tamil Nadu', 'Andhra Pradesh'],
+              datasets: [
+                {
+                  label: 'Total Cases (Cr)',
+                  data: [0.82, 0.69, 0.41, 0.36, 0.23],
+                  backgroundColor: '#D45D3A',
+                  borderRadius: 6
+                },
+                {
+                  label: 'Total Recovered (Cr)',
+                  data: [0.80, 0.68, 0.40, 0.36, 0.23],
+                  backgroundColor: '#0D7A6F',
+                  borderRadius: 6
+                }
+              ],
+              note: 'From State Analysis page: Maharashtra (0.82 Cr cases / 0.80 Cr recovered), Kerala (0.69 Cr / 0.68 Cr), Karnataka (0.41 Cr / 0.40 Cr).'
+            }
+          ]
+        },
+        plum: {
+          category: 'Retail & Sales BI • Power BI',
+          title: 'Plum Goodness Sales & Business Performance Analysis',
+          tools: 'Power BI • SQL • Excel',
+          bullets: [
+            'Built a 6-view Power BI Desktop report (Home, Sales Analysis, Product Performance, Profit Analysis, Regional Analysis, Customer Insights) covering ₹2.55 Cr sales, ₹0.51 Cr profit, and 30K units.',
+            'Analyzed category share led by Hair (₹1.41 Cr • 55.4%), Skin (₹0.63 Cr • 24.89%), and Body (₹0.50 Cr • 19.71%), plus regional performance across West (₹0.85 Cr) and South (₹0.84 Cr).',
+            'Evaluated customer segments (Luxury ₹0.86 Cr, Regular ₹0.86 Cr, Budget ₹0.83 Cr) and gender split (Male ₹1.29 Cr vs Female ₹1.26 Cr).'
+          ],
+          kpis: [
+            { label: 'Total Sales', value: '₹2.55 Cr' },
+            { label: 'Total Profit', value: '₹0.51 Cr' },
+            { label: 'Total Quantity', value: '30K Units' }
+          ],
+          slicers: [
+            {
+              id: 'category',
+              label: 'Sales by Category (Cr)',
+              chartType: 'doughnut',
+              labels: ['Hair (₹1.41 Cr • 55.4%)', 'Skin (₹0.63 Cr • 24.89%)', 'Body (₹0.50 Cr • 19.71%)'],
+              datasets: [{
+                data: [1.41, 0.63, 0.50],
+                backgroundColor: ['#0D7A6F', '#2948B8', '#D45D3A'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
+              }],
+              note: 'From Sales Analysis page: Hair contributes 55.4% (₹1.41 Cr), Skin 24.89% (₹0.63 Cr), and Body 19.71% (₹0.50 Cr).'
+            },
+            {
+              id: 'regional',
+              label: 'Regional Sales & Profit (Cr)',
+              chartType: 'bar',
+              labels: ['West', 'South', 'North', 'East'],
+              datasets: [
+                {
+                  label: 'Total Sales (₹ Cr)',
+                  data: [0.85, 0.84, 0.45, 0.41],
+                  backgroundColor: '#2948B8',
+                  borderRadius: 6
+                },
+                {
+                  label: 'Total Profit (₹ Cr)',
+                  data: [0.17, 0.17, 0.08, 0.08],
+                  backgroundColor: '#0D7A6F',
+                  borderRadius: 6
+                }
+              ],
+              note: 'From Regional Analysis page: West (₹0.85 Cr sales / ₹0.17 Cr profit) & South (₹0.84 Cr / ₹0.17 Cr) lead volume and margin.'
+            },
+            {
+              id: 'monthly',
+              label: 'Monthly Sales Trend (Cr)',
+              chartType: 'line',
+              labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+              datasets: [{
+                label: 'Total Sales (₹ Cr)',
+                data: [0.22, 0.19, 0.23, 0.21, 0.22, 0.20, 0.23, 0.20, 0.20, 0.23, 0.22, 0.22],
+                borderColor: '#D45D3A',
+                backgroundColor: 'rgba(212, 93, 58, 0.12)',
+                fill: true,
+                tension: 0.35,
+                pointRadius: 4,
+                pointBackgroundColor: '#D45D3A'
+              }],
+              note: 'From Sales Analysis page: October peaks at ₹0.23 Cr, followed by March (₹0.23 Cr) and July (₹0.23 Cr).'
+            }
+          ]
+        }
+      };
+
+      let wbChart = null;
+      const wbCanvas = document.getElementById('workbenchChart');
+      const renderWorkbench = (projKey, slicerIdx = 0) => {
+        const p = workbenchData[projKey];
+        if (!p) return;
+
+        document.querySelectorAll('.wb-project-tab').forEach((tab) => {
+          const active = tab.getAttribute('data-wb-project') === projKey;
+          tab.classList.toggle('bg-ink', active);
+          tab.classList.toggle('text-paper', active);
+          tab.classList.toggle('font-semibold', active);
+          tab.classList.toggle('text-mutedink', !active);
+        });
+
+        document.getElementById('wbCategory').textContent = p.category;
+        document.getElementById('wbTools').textContent = p.tools;
+        document.getElementById('wbTitle').textContent = p.title;
+        document.getElementById('wbBullets').innerHTML = p.bullets.map((b) => `<p class="flex items-start gap-2.5"><span class="text-jade font-bold mt-0.5">•</span><span>${b}</span></p>`).join('');
+        document.getElementById('wbKpiStrip').innerHTML = p.kpis.map((k) => `<div class="rounded-xl bg-white border border-oat p-3"><span class="block font-mono text-[10px] uppercase text-mutedink">${k.label}</span><span class="font-bold text-base text-ink">${k.value}</span></div>`).join('');
+
+        const slicersEl = document.getElementById('wbSlicers');
+        slicersEl.innerHTML = p.slicers.map((s, idx) => `<button type="button" data-slicer-idx="${idx}" class="px-2.5 py-1 rounded-lg font-mono text-[11px] transition-colors ${idx === slicerIdx ? 'bg-jade text-white font-semibold' : 'bg-cream text-mutedink border border-oat hover:text-ink'}">${s.label}</button>`).join('');
+
+        slicersEl.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => renderWorkbench(projKey, parseInt(btn.getAttribute('data-slicer-idx'), 10)));
+        });
+
+        const activeSlicer = p.slicers[slicerIdx] || p.slicers[0];
+        const noteEl = document.getElementById('wbInsightNote');
+        if (noteEl && activeSlicer.note) noteEl.textContent = activeSlicer.note;
+
+        if (wbChart) wbChart.destroy();
+        if (window.Chart && wbCanvas) {
+          const isDoughnut = activeSlicer.chartType === 'doughnut';
+          const isHorizontal = activeSlicer.indexAxis === 'y';
+          wbChart = new Chart(wbCanvas.getContext('2d'), {
+            type: activeSlicer.chartType,
+            data: {
+              labels: activeSlicer.labels,
+              datasets: activeSlicer.datasets
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: activeSlicer.indexAxis || 'x',
+              cutout: isDoughnut ? '60%' : undefined,
+              plugins: {
+                legend: {
+                  display: isDoughnut || activeSlicer.datasets.length > 1,
+                  position: 'bottom',
+                  labels: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#10181B' }
+                }
+              },
+              scales: isDoughnut ? {} : (isHorizontal ? { x: { beginAtZero: true } } : { y: { beginAtZero: true } })
+            }
+          });
+        }
+      };
+
+      document.querySelectorAll('.wb-project-tab').forEach((tab) => {
+        tab.addEventListener('click', () => renderWorkbench(tab.getAttribute('data-wb-project'), 0));
+      });
+      renderWorkbench('covid', 0);
+
+      // D3.js Interactive Skill Thread Map (including Claude AI!)
+      const skillThreadMap = {
+        'Power BI': {
+          learned: ['Elevate Labs Internship', 'Honeywell Best Project'],
+          applied: ['COVID-19 Vaccination Insights', 'Plum Goodness Sales BI'],
+          proven: ['Accenture Certification', 'Tata Visualization Cert']
+        },
+        'Claude AI': {
+          learned: ['Workflow Automation'],
+          applied: ['Bakersville SAP Records (1M+)', 'Elevate Labs Analytics'],
+          proven: ['90% Task Time Reduction', '70% Faster Workflows']
+        },
+        'SQL': {
+          learned: ['Elevate Labs (25% Query Opt.)'],
+          applied: ['COVID-19 Vaccination Insights', 'Plum Goodness Sales BI'],
+          proven: ['HackerRank SQL (Advanced)']
+        },
+        'Python': {
+          learned: ['B.Sc. & MCA Foundation'],
+          applied: ['Elevate Labs EDA & Cleaning'],
+          proven: ['Data Preprocessing Pipelines']
+        },
+        'Salesforce': {
+          learned: ['Bakersville India Pvt. Ltd.'],
+          applied: ['Customer & Sales Operations'],
+          proven: ['SAP + Salesforce Data Integrity']
+        },
+        'SAP': {
+          learned: ['Bakersville India Pvt. Ltd.'],
+          applied: ['1M+ Business Records'],
+          proven: ['90% Claude AI Automation']
+        }
+      };
+
+      const renderD3SkillGraph = (skillName) => {
+        const svgEl = document.getElementById('d3SkillThreadSvg');
+        const titleEl = document.getElementById('skillTraceTitle');
+        if (!svgEl || !window.d3) return;
+
+        const data = skillThreadMap[skillName] || {
+          learned: ['B.Sc. & MCA Foundation', 'Elevate Labs / Bakersville'],
+          applied: ['COVID-19 Insights', 'Plum Goodness BI'],
+          proven: ['Verified Certifications']
+        };
+
+        if (titleEl) titleEl.textContent = `ACTIVE THREAD: ${skillName.toUpperCase()}`;
+
+        const svg = d3.select(svgEl);
+        svg.selectAll('*').remove();
+        const width = 620, height = 240;
+        svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+        const root = { x: 82, y: 120 };
+        const cols = [
+          { x: 240, items: data.learned, tag: '01 LEARNED', color: '#0D7A6F' },
+          { x: 405, items: data.applied, tag: '02 APPLIED', color: '#D45D3A' },
+          { x: 550, items: data.proven, tag: '03 PROVEN', color: '#2948B8' }
+        ];
+
+        cols.forEach((col, cIdx) => {
+          const step = height / (col.items.length + 1);
+          col.items.forEach((item, i) => {
+            const ny = step * (i + 1);
+            const sx = cIdx === 0 ? root.x : cols[cIdx - 1].x;
+            const sy = cIdx === 0 ? root.y : height / 2;
+            const pathD = `M ${sx} ${sy} C ${(sx + col.x) / 2} ${sy}, ${(sx + col.x) / 2} ${ny}, ${col.x} ${ny}`;
+            svg.append('path')
+              .attr('d', pathD)
+              .attr('fill', 'none')
+              .attr('stroke', col.color)
+              .attr('stroke-width', 2)
+              .attr('stroke-opacity', 0.65)
+              .attr('class', 'd3-thread');
+
+            svg.append('circle').attr('cx', col.x).attr('cy', ny).attr('r', 5.5).attr('fill', col.color);
+            svg.append('text')
+              .attr('x', col.x + 10)
+              .attr('y', ny + 4)
+              .attr('font-size', '10.5px')
+              .attr('font-family', 'Plus Jakarta Sans, sans-serif')
+              .attr('font-weight', '600')
+              .attr('fill', '#10181B')
+              .text(item.length > 22 ? item.slice(0, 20) + '…' : item);
+          });
+
+          svg.append('text')
+            .attr('x', col.x - 10)
+            .attr('y', 18)
+            .attr('font-size', '9.5px')
+            .attr('font-family', 'JetBrains Mono, monospace')
+            .attr('font-weight', '600')
+            .attr('fill', col.color)
+            .text(col.tag);
+        });
+
+        svg.append('rect').attr('x', 8).attr('y', root.y - 18).attr('width', 112).attr('height', 36).attr('rx', 10).attr('fill', '#10181B');
+        svg.append('text').attr('x', 64).attr('y', root.y + 4).attr('text-anchor', 'middle').attr('font-size', '11px').attr('font-weight', '700').attr('fill', '#FAF8F3').text(skillName.length > 14 ? skillName.slice(0, 12) + '…' : skillName);
+      };
+
+      renderD3SkillGraph('Power BI');
+
+      // Skill Filter Wiring
+      const skillPills = document.querySelectorAll('.skill-pill');
+      const connectableCards = document.querySelectorAll('.connectable-card');
+      const clearSkillBtn = document.getElementById('clearSkillFilterBtn');
+      let selectedSkill = 'Power BI';
+
+      const applySkillFilter = (skill) => {
+        selectedSkill = skill;
+        skillPills.forEach((p) => p.classList.toggle('active-skill', p.getAttribute('data-skill') === skill));
+
+        if (!skill) {
+          connectableCards.forEach((c) => c.classList.remove('is-highlighted', 'is-dimmed'));
+          if (clearSkillBtn) {
+            clearSkillBtn.classList.add('hidden');
+            clearSkillBtn.classList.remove('inline-flex');
+          }
+          renderD3SkillGraph('Power BI');
+          return;
+        }
+
+        renderD3SkillGraph(skill);
+        connectableCards.forEach((card) => {
+          const list = (card.getAttribute('data-skills') || '').split(',').map((s) => s.trim());
+          if (list.includes(skill)) {
+            card.classList.add('is-highlighted');
+            card.classList.remove('is-dimmed');
+          } else {
+            card.classList.remove('is-highlighted');
+            card.classList.add('is-dimmed');
+          }
+        });
+
+        if (clearSkillBtn) {
+          clearSkillBtn.classList.remove('hidden');
+          clearSkillBtn.classList.add('inline-flex');
+        }
+      };
+
+      skillPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const sk = pill.getAttribute('data-skill');
+          applySkillFilter(selectedSkill === sk ? null : sk);
+        });
+      });
+      if (clearSkillBtn) clearSkillBtn.addEventListener('click', () => applySkillFilter(null));
+
+      // Certifications Filter
+      const certFilterBtns = document.querySelectorAll('.cert-filter-btn');
+      const certCards = document.querySelectorAll('.cert-card');
+      certFilterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-cert-filter');
+          certFilterBtns.forEach((b) => {
+            b.classList.remove('bg-ink', 'text-paper', 'font-semibold');
+            b.classList.add('bg-white', 'text-ink', 'border', 'border-oat');
+          });
+          btn.classList.add('bg-ink', 'text-paper', 'font-semibold');
+          btn.classList.remove('bg-white', 'text-ink', 'border', 'border-oat');
+          certCards.forEach((card) => card.classList.toggle('hidden', filter !== 'all' && card.getAttribute('data-cert-cat') !== filter));
+        });
+      });
+
+
+
+      // Personal AI (Strictly Grounded in Verified Resume Facts)
+      const aiChatForm = document.getElementById('aiChatForm');
+      const aiChatInput = document.getElementById('aiChatInput');
+      const aiChatMessages = document.getElementById('aiChatMessages');
+      const clearAiChatBtn = document.getElementById('clearAiChatBtn');
+
+      const generateAiAnswer = (query) => {
+        const q = query.toLowerCase();
+        if (q.includes('skill') || q.includes('tool') || q.includes('claude') || q.includes('python') || q.includes('sql') || q.includes('sap') || q.includes('salesforce')) {
+          return 'Jagrati\'s technical stack includes Languages & Databases (Python, SQL, MySQL), Data Visualization Tools (Power BI, Advanced Excel), Enterprise & AI Tools (SAP, Salesforce, Claude AI), and Core Analytical Skills (Data Analysis, Data Cleaning, Business Intelligence, Exploratory Data Analysis (EDA), Dashboard Reporting, Statistical Analysis, Data Visualization, and Data Interpretation).';
+        }
+        if (q.includes('project') || q.includes('covid') || q.includes('plum') || q.includes('power bi')) {
+          return 'Jagrati has two featured case studies: (1) COVID-19 Vaccination Insights across Indian states, where she identified a 15.8 crore booster dose shortfall; and (2) Plum Goodness Sales & Business Performance Analysis, covering INR 25.47M in sales, INR 5.05M in profit, and 30K units sold.';
+        }
+        if (q.includes('experience') || q.includes('work') || q.includes('bakersville') || q.includes('elevate') || q.includes('intern')) {
+          return 'At Bakersville India Pvt. Ltd. (Jan 2026 – Present), Jagrati serves as Business Development Coordinator using Power BI, Excel, SAP, Salesforce, and Claude AI—managing 1M+ business records in SAP and reducing workflow task completion time by 90%. At Elevate Labs (Apr 2025 – May 2025), she interned as a Data Analyst executing Python/Excel EDA, building Power BI KPI dashboards, optimizing SQL queries (25% less manual reporting), and accelerating analytical workflows by 70% with AI tools.';
+        }
+        if (q.includes('certif') || q.includes('award') || q.includes('educat') || q.includes('degree') || q.includes('mca') || q.includes('bsc') || q.includes('cgpa')) {
+          return 'Education: MCA in Data Science and Analytics at Manipal University, Jaipur (2026–2028) and B.Sc. in Computer Science from Acropolis Institute of Management Studies and Research, Indore (2022–2025, CGPA 8.0/10). Certifications: SQL (Advanced) from HackerRank (June 2026), Data Visualization from Tata (Nov 2025), Data Analytics & Visualization from Accenture (Nov 2025), and Data Analytics with Power BI from Honeywell (Oct 2025, Best Project Award).';
+        }
+        if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('linkedin') || q.includes('indore')) {
+          return 'Jagrati Mahajan is based in Indore, Madhya Pradesh, India. Reach her at mhjnjagrati@gmail.com, +91 9770976492, or linkedin.com/in/jagratimhjn.';
+        }
+        return 'Jagrati Mahajan is a Data Analyst proficient in SQL, Python, Advanced Excel, Power BI, SAP, and Claude AI. Ask me about her skills, Bakersville/Elevate Labs experience, COVID-19 or Plum Goodness projects, certifications, or education!';
+      };
+
+      const appendChatMsg = (role, text) => {
+        if (!aiChatMessages) return;
+        const wrap = document.createElement('div');
+        wrap.className = role === 'user' ? 'flex items-start justify-end gap-3' : 'flex items-start gap-3';
+        if (role === 'user') {
+          wrap.innerHTML = `<div class="rounded-2xl rounded-tr-none bg-jade text-white px-4 py-3 text-sm max-w-xl shadow-sm">${text.replace(/</g, '&lt;')}</div>`;
+        } else {
+          wrap.innerHTML = `<span class="w-8 h-8 rounded-lg bg-jade text-white flex items-center justify-center shrink-0 font-mono text-xs font-bold">AI</span><div class="rounded-2xl rounded-tl-none bg-white border border-oat px-4 py-3 text-sm text-ink leading-relaxed max-w-2xl shadow-sm">${text}</div>`;
+        }
+        aiChatMessages.appendChild(wrap);
+        aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+      };
+
+      if (aiChatForm && aiChatInput) {
+        aiChatForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = aiChatInput.value.trim();
+          if (!val) return;
+          appendChatMsg('user', val);
+          aiChatInput.value = '';
+          setTimeout(() => appendChatMsg('ai', generateAiAnswer(val)), 160);
+        });
+      }
+
+      document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const prompt = chip.getAttribute('data-ai-prompt');
+          if (!prompt) return;
+          appendChatMsg('user', prompt);
+          setTimeout(() => appendChatMsg('ai', generateAiAnswer(prompt)), 160);
+        });
+      });
+
+      if (clearAiChatBtn && aiChatMessages) {
+        clearAiChatBtn.addEventListener('click', () => {
+          aiChatMessages.innerHTML = '<div class="flex items-start gap-3"><span class="w-8 h-8 rounded-lg bg-jade text-white flex items-center justify-center shrink-0 font-mono text-xs font-bold">AI</span><div class="rounded-2xl rounded-tl-none bg-white border border-oat px-4 py-3 text-sm text-ink leading-relaxed max-w-2xl shadow-sm">Chat reset. Ask anything about Jagrati\'s verified Data Analyst experience, projects, skills, or credentials.</div></div>';
+        });
+      }
+
+      // Continuous Calming Web Audio Ambient Soundscape (NO toggle button)
+      let audioCtx = null;
+      let audioStarted = false;
+      const startAmbientAudio = () => {
+        if (audioStarted) return;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        try {
+          audioCtx = new AudioContextClass();
+          const master = audioCtx.createGain();
+          master.gain.value = 0.024;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 420;
+          filter.connect(master);
+          master.connect(audioCtx.destination);
+
+          [130.81, 196.0, 246.94, 293.66].forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = f;
+            const oscGain = audioCtx.createGain();
+            oscGain.gain.value = 0.22 / 4;
+            osc.connect(oscGain);
+            oscGain.connect(filter);
+            osc.start();
+          });
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          audioStarted = true;
+        } catch (err) {}
+      };
+      startAmbientAudio();
+      const unlockAudio = () => {
+        if (!audioStarted) startAmbientAudio();
+        else if (audioCtx && audioCtx.state === 'suspended' && !document.hidden) audioCtx.resume().catch(() => {});
+      };
+      ['click', 'touchstart', 'keydown'].forEach((evt) => window.addEventListener(evt, unlockAudio, { passive: true }));
+      document.addEventListener('visibilitychange', () => {
+        if (!audioCtx) return;
+        if (document.hidden && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+        else if (!document.hidden && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      });
+
+      // Auto-refresh SociableKit LinkedIn Posts widget every 5 minutes (300,000 ms)
+      const sociableKitCard = document.getElementById('sociableKitCard');
+      if (sociableKitCard) {
+        setInterval(() => {
+          if (document.hidden) return;
+          sociableKitCard.innerHTML = '<div class="sk-ww-linkedin-profile-post" data-embed-id="25735203"></div>';
+          const s = document.createElement('script');
+          s.src = 'https://widgets.sociablekit.com/linkedin-profile-posts/widget.js?t=' + Date.now();
+          s.defer = true;
+          sociableKitCard.appendChild(s);
+        }, 5 * 60 * 1000);
+      }
+    })();
+  </script>
+</body>
+</html>
